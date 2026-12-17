@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jay's Southern Caribbean Holiday Voyage</title>
+  <meta name="description" content="Follow along: 7 nights aboard Valiant Lady from San Juan to St. Kitts, Martinique, Aruba and Curaçao.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛳️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="sun"></div>
+    <div class="hero-inner">
+      <div class="ooo">✈ Out of office · replies resume in 2027-ish</div>
+      <p class="kicker" id="kicker"></p>
+      <h1><span id="title"></span> <em id="titleAccent"></em></h1>
+      <p class="sub" id="sub"></p>
+
+      <div class="status-card" id="statusCard">
+        <div class="status-label" id="statusLabel">Status</div>
+        <div class="status-main" id="statusMain"></div>
+        <div class="countdown" id="countdown" hidden></div>
+        <div class="latest" id="latest"></div>
+      </div>
+
+      <nav class="hero-nav">
+        <a href="#map">🗺️ Live map</a>
+        <a href="#log">📖 Daily log</a>
+        <a href="#gallery">📸 Photos</a>
+        <a href="#bingo">🎯 Team bingo</a>
+      </nav>
+    </div>
+    <svg class="waves" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+      <path class="w1" d="M0,120 C240,170 480,70 720,110 C960,150 1200,80 1440,120 L1440,220 L0,220 Z"/>
+      <path class="w2" d="M0,150 C200,110 440,190 720,150 C1000,110 1240,180 1440,145 L1440,220 L0,220 Z"/>
+      <path class="w3" d="M0,180 C260,150 520,210 760,180 C1000,150 1220,200 1440,175 L1440,220 L0,220 Z"/>
+    </svg>
+  </header>
+
+  <!-- STATS -->
+  <section class="stats" id="stats"></section>
+
+  <!-- MAP -->
+  <section class="section" id="map">
+    <div class="section-head">
+      <p class="eyebrow">Where's Jay right now?</p>
+      <h2>The live voyage tracker</h2>
+      <p class="lede" id="mapCaption"></p>
+    </div>
+    <div class="map-wrap">
+      <svg id="mapSvg" viewBox="0 0 1000 700" role="img" aria-label="Map of the cruise route through the Caribbean"></svg>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="section" id="log">
+    <div class="section-head">
+      <p class="eyebrow">Dispatches from the deck</p>
+      <h2>The daily log</h2>
+      <p class="lede">A new entry lands whenever the ship's Wi-Fi cooperates. Tap a day to read the full story.</p>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section" id="gallery">
+    <div class="section-head">
+      <p class="eyebrow">Postcards</p>
+      <h2>The photo wall</h2>
+      <p class="lede" id="galleryLede"></p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="masonry" id="masonry"></div>
+  </section>
+
+  <!-- BINGO -->
+  <section class="section" id="bingo">
+    <div class="section-head">
+      <p class="eyebrow">Play along from your desk</p>
+      <h2>Vacation spot-it bingo</h2>
+      <p class="lede">Tick a square when it shows up in Jay's photos or stories. Five in a row wins bragging rights. (Your card saves in your own browser.)</p>
+    </div>
+    <div class="bingo-board" id="bingoBoard"></div>
+    <div class="bingo-actions"><span id="bingoScore"></span><button class="ghost" id="bingoReset">Reset my card</button></div>
+  </section>
+
+  <footer class="footer">
+    <p>Made with ☀️ for <span id="audience"></span>.</p>
+    <button class="holiday-btn" id="holidayBtn">❄️ Let it snow (in the tropics)</button>
+  </footer>
+
+  <!-- DAY MODAL -->
+  <div class="modal" id="dayModal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-x" data-close aria-label="Close">×</button>
+      <div id="modalBody"></div>
+    </article>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-x" data-lbclose aria-label="Close">×</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+    <figure>
+      <img id="lbImg" alt="">
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="Next">›</button>
+  </div>
+
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <script src="assets/itinerary.js"></script>
+  <script src="journal.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
