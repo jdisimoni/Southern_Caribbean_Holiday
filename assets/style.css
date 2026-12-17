@@ -102,6 +102,8 @@ h2{font-family:var(--display);font-size:clamp(2rem,4.5vw,3rem);color:#fff;margin
 .day-port{font-family:var(--display);font-size:1.7rem;color:#fff;margin:6px 0 0;line-height:1.1}
 .day-port small{font-family:var(--body);font-size:.95rem;color:var(--aqua);font-weight:500;margin-left:6px}
 .day-times{font-size:.88rem;color:var(--sand);margin-top:4px}
+.day-link{display:inline-block;margin-top:10px;padding:7px 14px;border-radius:99px;background:var(--coral);color:#fff;font-weight:700;font-size:.85rem;text-decoration:none}
+.day-link:hover{filter:brightness(1.1)}
 .day-title{font-family:var(--display);font-style:italic;font-size:1.2rem;color:var(--gold);margin:14px 0 4px}
 .day-excerpt{color:var(--ink);margin:0}
 .day-fact{margin:12px 0 0;font-size:.9rem;color:var(--muted);padding-left:12px;border-left:3px solid rgba(46,196,182,.5)}
@@ -111,6 +113,10 @@ h2{font-family:var(--display);font-size:clamp(2rem,4.5vw,3rem);color:#fff;margin
 .thumbs .more{display:grid;place-items:center;font-weight:700;color:#fff;background:rgba(255,255,255,.1)}
 .palms{letter-spacing:2px}
 .read-more{display:inline-block;margin-top:12px;font-weight:600;color:var(--aqua);font-size:.9rem}
+
+.leg{position:relative;z-index:1;margin:14px 0 -4px 82px;font-family:var(--display);font-style:italic;font-size:1.35rem;color:var(--sand)}
+.leg:first-child{margin-top:0}
+@media (max-width:640px){.leg{margin-left:60px;font-size:1.15rem}}
 
 /* ---------- GALLERY ---------- */
 .filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:22px}

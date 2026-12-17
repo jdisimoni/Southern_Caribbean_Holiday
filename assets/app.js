@@ -164,9 +164,8 @@
     const today = DAYS.find((d) => d.date === shipDate(t));
     const cd = $("#countdown");
     if (t < sail) {
-      const firstDay = DAYS[0] && shipDate(t) === DAYS[0].date;
-      $("#statusLabel").textContent = firstDay ? "Embarkation day" : "Pre-departure";
-      $("#statusMain").textContent = firstDay ? "Boarding in San Juan · sail away at 8:00 PM" : "The ship sails in…";
+      $("#statusLabel").textContent = today ? `Day ${today.day} of ${DAYS.length} · ${today.kind === "embark" ? "Embarkation day" : "Getting there"}` : "Pre-departure";
+      $("#statusMain").textContent = today ? (today.kind === "embark" ? "Boarding in San Juan · sail away at 8:00 PM" : (today.status || today.port) + " · ship sails in…") : "The adventure starts in…";
       let diff = Math.max(0, sail - t);
       const u = [["days", 864e5], ["hrs", 36e5], ["min", 6e4], ["sec", 1e3]].map(([l, m]) => { const v = Math.floor(diff / m); diff -= v * m; return `<div><b>${v}</b><span>${l}</span></div>`; });
       cd.innerHTML = u.join("");
@@ -180,7 +179,7 @@
       return;
     }
     const dayN = today ? today.day : "";
-    $("#statusLabel").textContent = `Day ${dayN} of ${DAYS.length}${today && today.day === 7 ? " · Merry Christmas! 🎄" : ""}`;
+    $("#statusLabel").textContent = `Day ${dayN} of ${DAYS.length}${today && today.date === "2026-12-25" ? " · Merry Christmas! 🎄" : ""}`;
     if (s.phase === "port" && s.port) $("#statusMain").textContent = `${s.port.emoji} Docked in ${s.port.port}, ${s.port.country}`;
     else if (s.phase === "sailing" && s.next) $("#statusMain").textContent = `🛳️ Sailing toward ${s.next.port}${today && today.kind === "sea" ? " · sea day" : ""}`;
     else $("#statusMain").textContent = "🛳️ Out on the open water";
@@ -192,7 +191,8 @@
     const photos = allPhotos().length;
     const isles = new Set(DAYS.filter((d) => d.kind === "port").map((d) => d.country)).size;
     const stats = [
-      [DAYS.length - 1, "Nights at sea"],
+      [DAYS.length, "Days of adventure"],
+      [DAYS.filter((d) => d.kind !== "pre").length - 1, "Nights at sea"],
       [isles, "Islands"],
       [`≈${Math.round(totalNm / 50) * 50}`, "Nautical miles"],
       [`${posted}/${DAYS.length}`, "Days posted"],
@@ -239,21 +239,23 @@
     });
 
     // ports (skip duplicate homecoming dot)
-    const LABEL = { 1: [12, -14, "start"], 2: [14, -6, "start"], 3: [14, 6, "start"], 5: [-14, -10, "end"], 6: [0, 34, "middle"] };
+    const LABEL = { "San Juan": [12, -14, "start"], "Basseterre": [14, -6, "start"], "Fort-de-France": [14, 6, "start"], "Oranjestad": [-14, -10, "end"], "Willemstad": [0, 34, "middle"] };
+    const homeDay = (DAYS.find((x) => x.kind === "home") || {}).day;
     ports.forEach((p) => {
       if (p.kind === "home") return;
       const [x, y] = px(p.lon, p.lat);
       const visited = s.dist >= cum[stopIdx[ports.indexOf(p)]] && s.phase !== "pre";
-      const [dx, dy, anchor] = LABEL[p.day] || [12, -10, "start"];
+      const [dx, dy, anchor] = LABEL[p.port] || [12, -10, "start"];
       g += `<g class="port-dot${visited ? " visited" : ""}" data-day="${p.day}">
         <circle class="o" cx="${x}" cy="${y}" r="8"/>
         <text class="port-name" x="${x + dx}" y="${y + dy}" text-anchor="${anchor}">${esc(p.port)}</text>
-        <text class="port-sub" x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}">${p.kind === "embark" ? "Start & finish · " : ""}Day ${p.day}${p.kind === "embark" ? " & 8" : ""}</text></g>`;
+        <text class="port-sub" x="${x + dx}" y="${y + dy + 15}" text-anchor="${anchor}">${p.kind === "embark" ? "Start & finish · " : ""}Day ${p.day}${p.kind === "embark" ? ` & ${homeDay}` : ""}</text></g>`;
     });
 
     // ship
     const [shx, shy] = pointAt(s.dist);
-    const label = s.phase === "pre" ? "Boarding soon" : s.phase === "done" ? "Home!" : s.phase === "port" ? `In ${s.port.port}` : "Sailing";
+    const preDay = DAYS.find((x) => x.date === shipDate(now()) && x.kind === "pre");
+    const label = s.phase === "pre" ? (preDay && preDay.day === 1 ? "Jay flying in ✈️" : preDay ? "Jay's in San Juan" : "Boarding soon") : s.phase === "done" ? "Home!" : s.phase === "port" ? `In ${s.port.port}` : "Sailing";
     g += `<g id="ship" transform="translate(${shx},${shy})">
       <circle class="ship-pulse" r="16"/><circle class="ship-core" r="9"/>
       <g class="ship-tag" transform="translate(-60,-52)"><rect width="120" height="26" rx="13"/><text x="60" y="17" text-anchor="middle">🛳️ ${esc(label)}</text></g></g>`;
@@ -262,7 +264,7 @@
     requestAnimationFrame(() => setTimeout(() => { const rd = $("#routeDone"); if (rd) rd.style.strokeDasharray = `${(frac * 1000).toFixed(1)} 1000`; }, 150));
     svg.querySelectorAll(".port-dot").forEach((el) => el.addEventListener("click", () => openDay(+el.dataset.day)));
 
-    const cap = s.phase === "pre" ? `Starting in San Juan. Watch the gold line grow as the ship sails ${DAYS.length - 1} nights around the Caribbean.`
+    const cap = s.phase === "pre" ? `Starting in San Juan. Watch the gold line grow as the ship sails ${DAYS.filter((d) => d.kind !== "pre").length - 1} nights around the Caribbean.`
       : s.phase === "done" ? `Full loop complete: roughly ${Math.round(totalNm).toLocaleString()} nautical miles.`
       : `Updated live from the published schedule. About ${Math.round((frac * 100))}% of the loop done.`;
     $("#mapCaption").textContent = cap;
@@ -297,14 +299,16 @@
       } else if (st === "upcoming") {
         body = `<p class="day-fact">${esc(d.fact)}</p>`;
       } else {
-        body = `<p class="day-pending">${st === "today" ? "Jay's out exploring. The dispatch lands when the Wi-Fi allows 🌴" : "Story pending… probably still on the beach. Check back soon!"}</p><p class="day-fact">${esc(d.fact)}</p>`;
+        body = `<p class="day-pending">${st === "today" && d.kind === "pre" ? "Jay's on the move. The first dispatch lands once he's settled in 🌴" : st === "today" ? "Jay's out exploring. The dispatch lands when the Wi-Fi allows 🌴" : "Story pending… probably still on the beach. Check back soon!"}</p><p class="day-fact">${esc(d.fact)}</p>`;
       }
-      return `<div class="day ${st}" id="day-${d.day}">
+      const leg = d.day === DAYS[0].day && d.kind === "pre" ? `<div class="leg">✈️ Getting there</div>` : d.kind === "embark" ? `<div class="leg">🛳️ All aboard · the cruise begins</div>` : "";
+      return `${leg}<div class="day ${st}" id="day-${d.day}">
         <div class="day-badge">${d.emoji}</div>
         <div class="day-card" data-day="${d.day}" tabindex="0" role="button">
           <div class="day-top"><span>Day ${d.day} · ${d.dow} ${fmtDate(d.date)}</span><span class="pill ${st}">${pillTxt}</span>${posted ? '<span class="pill posted">New post</span>' : ""}</div>
           <h3 class="day-port">${esc(d.port)}<small>${esc(d.country)}</small></h3>
           <div class="day-times">🕘 ${esc(d.times)}</div>
+          ${d.link ? `<a class="day-link" href="${esc(d.link.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(d.link.label)}</a>` : ""}
           ${body}
         </div></div>`;
     }).join("");
@@ -325,6 +329,7 @@
       <div class="m-hero">${d.emoji}</div>
       <h3 class="m-port" id="modalTitle">${esc(d.port)} <small style="font-family:var(--body);font-size:1rem;color:var(--aqua);font-weight:500">${esc(d.country)}</small></h3>
       <div class="day-times">🕘 ${esc(d.times)}</div>
+      ${d.link ? `<a class="day-link" href="${esc(d.link.url)}" target="_blank" rel="noopener">${esc(d.link.label)}</a>` : ""}
       ${e.title ? `<p class="m-title">${esc(e.title)} ${palms(e.rating)}</p>` : ""}
       ${story ? `<div class="m-story">${storyHTML(story)}</div>` : `<p class="day-pending">No dispatch yet for this day. ${dayStatus(d) === "upcoming" ? "It hasn't happened yet!" : "Stay tuned."}</p>`}
       ${String(e.favorite || "").trim() ? `<div class="m-fav"><b>⭐ Best of the day</b>${esc(e.favorite)}</div>` : ""}
@@ -351,7 +356,7 @@
     $("#masonry").innerHTML = list.length ? list.map((p, i) => {
       const d = DAYS.find((x) => x.day === p.day);
       return `<figure data-i="${i}"><img loading="lazy" src="${esc(p.src)}" alt="${esc(p.caption)}" onerror="this.parentNode.remove()"><figcaption>${d.emoji} Day ${p.day} · ${esc(d.port)}${p.caption ? ` — ${esc(p.caption)}` : ""}</figcaption></figure>`;
-    }).join("") : `<div class="empty"><b>🐚</b>No photos yet. The first batch arrives after boarding in San Juan.</div>`;
+    }).join("") : `<div class="empty"><b>🐚</b>No photos yet. The first batch arrives once Jay lands in San Juan.</div>`;
     $("#masonry").querySelectorAll("figure").forEach((f) => f.addEventListener("click", () => openLightbox(list, +f.dataset.i)));
   }
 
@@ -426,13 +431,14 @@
       status: "Sea day = pool day. Currently debating a third mocktail. 🍹",
       statusUpdated: "Tue Dec 22, 3:05 PM ship time",
       days: {
-        1: { title: "All aboard!", rating: 4, favorite: "Sail away party on the deck as San Juan lit up behind us.",
+        1: { title: "Wheels up!", rating: 3, story: "Made the flight with five minutes to spare. Landed in San Juan to warm air and a piña colada.", photos: [tile("✈️", "#7ee8fa", "#0b3a5e")] },
+        3: { title: "All aboard!", rating: 4, favorite: "Sail away party on the deck as San Juan lit up behind us.",
           story: "Wandered Old San Juan this morning: **blue cobblestones**, El Morro, and the best mofongo of my life.\n\nBoarded around 2 PM, found our Sea Terrace and claimed the hammock. Sail away at 8 was magic.",
           photos: [Object.assign(tile("🏰", "#ff9f68", "#0f5c86"), { caption: "El Morro" }), Object.assign(tile("🌅", "#ffc857", "#ff6b6b"), { caption: "Sail away" }), tile("🛳️", "#2ec4b6", "#06213a")] },
-        2: { title: "Monkey business in St. Kitts", rating: 5, favorite: "A vervet monkey photobombed our selfie.",
+        4: { title: "Monkey business in St. Kitts", rating: 5, favorite: "A vervet monkey photobombed our selfie.",
           story: "Took a taxi up to Brimstone Hill Fortress. The view over to Statia and Saba was unreal.\n\nAfternoon at the beach, back aboard by 3:30.",
           photos: [Object.assign(tile("🐒", "#7ee8fa", "#1f6b5c"), { caption: "Our photobomber" }), tile("🏖️", "#f6e7c9", "#2ec4b6"), tile("⛰️", "#2c8a75", "#0b3a5e"), tile("🍹", "#ff6b6b", "#ffc857"), tile("🌴", "#2ec4b6", "#0f5c86")] },
-        3: { title: "Bonjour, Martinique", rating: 4, story: "Croissants for breakfast, the Schœlcher Library, and a rum tasting I will not be reporting to HR.", photos: [tile("🌺", "#ff6b6b", "#7ee8fa"), tile("🥐", "#ffc857", "#ff9f68")] }
+        5: { title: "Bonjour, Martinique", rating: 4, story: "Croissants for breakfast, the Schœlcher Library, and a rum tasting I will not be reporting to HR.", photos: [tile("🌺", "#ff6b6b", "#7ee8fa"), tile("🥐", "#ffc857", "#ff9f68")] }
       }
     };
   }
